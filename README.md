@@ -54,13 +54,28 @@ Programı çalıştırmak için aşağıdaki adımlar izlenilir:
 ### 2. İstemci, sunucu çalışmıyorken bağlanmaya çalışırsa ne olur?
 Bu sorunun cevabı, sunucu çalıştırılmadan istemciyi çalıştırarak yapılan testin sonucuna göre yazılacaktır.
 
-**Test sonucu:** Buraya kendi gözlemini yaz.
+**Test sonucu:** 
+Sunucu programı çalışmıyorken istemci programını çalıştırdım. İstemci sunucuya bağlanmaya çalıştı ancak bağlantı kurulamadı. Terminalde ConnectionRefusedError (WinError 10061) hatası oluştu. Bunun nedeni, belirtilen IP adresi ve port üzerinde bağlantıyı kabul eden çalışan bir sunucunun bulunmamasıdır. Bu deney sonucunda istemcinin sunucuya bağlanabilmesi için öncelikle sunucunun çalışıyor olması gerektiğini gözlemledim.
+
+Tam hata çıktısı:
+  File "C:\Users\user\OneDrive\Desktop\PythonSocketOdevi\client.py", line 12, in <module>
+    client.connect((HOST, PORT))
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+ConnectionRefusedError: [WinError 10061] Hedef makine etkin olarak reddettiğinden bağlantı kurulamadı
 
 
 ### 3. Sunucu bir istemciyle konuşurken ikinci bir istemci bağlanmaya çalışırsa ne olur?
 Sunucu tek thread olarak çalışmaktadır. Bu nedenle aynı anda yalnızca bir istemciye hizmet verir. İlk istemciyle iletişim devam ederken ikinci istemciye ayrı bir işlem başlatılmaz. İkinci bağlantı işletim sisteminin bağlantı kuyruğunda bekleyebilir.
 
-**Test sonucu:** Buraya ikinci istemciyle yaptığın denemede gözlemlediğin sonucu yaz.
+**Test sonucu:** 
+İlk istemci sunucuya bağlandıktan sonra ikinci bir istemciyi de çalıştırdım. İkinci istemcide önce "Sunucuya bağlanıldı." mesajı göründü. Ancak ilk istemci işlemini tamamlayıp bağlantısını kapattıktan sonra ikinci istemci sunucudan veri beklerken ConnectionResetError (WinError 10054) hatası oluştu. Bunun nedeni sunucunun ilk istemciyle iletişimini tamamladıktan sonra bağlantıyı kapatmasıdır. Bu deney sonucunda sunucunun aynı anda yalnızca bir istemciye hizmet verdiğini ve ikinci istemcinin işlem sırasında hizmet alamadığını gözlemledim.
+(ikinci istemcinin bağlantısı hemen reddedilmedi bağlantı kuruldu ama sunucu sonrasında kapandığı için hata oluştu.)
+
+Tam hata çıktısı:
+File "C:\Users\user\OneDrive\Desktop\PythonSocketOdevi\client.py", line 17, in <module>
+    message = client.recv(1024).decode()
+              ~~~~~~~~~~~^^^^^^
+ConnectionResetError: [WinError 10054] Varolan bir bağlantı uzaktaki bir ana bilgisayar tarafından zorla kapatıldı
 
 
 ## Test Sonucu
